@@ -1,14 +1,14 @@
 # Bruno Forge desktop platform support
 
-This fork has native packaging commands and a hosted package-validation workflow. Windows x64 build, packaged smoke, and isolated NSIS installation/smoke have passed locally. macOS and Linux native validation remain pending. Do not treat upstream Bruno downloads or CI configuration as proof that a fork artifact is verified.
+This fork has native packaging commands and a hosted package-validation workflow. Windows x64 build, packaged smoke, and isolated NSIS installation/smoke have passed locally. Ubuntu 24.04 x64 AppImage extract-and-run and installed DEB validation also passed. macOS native validation remains unverified. Do not treat upstream Bruno downloads or CI configuration as proof that a fork artifact is verified.
 
-## Initial validation matrix
+## Validation matrix
 
 | Platform | Architecture | Formats | Status for this change |
 |---|---|---|---|
-| macOS | Intel x64 | DMG, ZIP | Native validation pending |
-| macOS | Apple Silicon arm64 | DMG, ZIP | Native validation pending |
-| Ubuntu 24.04 | x64 | AppImage, DEB | Native validation pending |
+| macOS | Intel x64 | DMG, ZIP | Unverified |
+| macOS | Apple Silicon arm64 | DMG, ZIP | Unverified |
+| Ubuntu 24.04 | x64 | AppImage, DEB | AppImage extract-and-run and installed DEB smoke passed |
 | Windows | x64 | NSIS installer | Build, host smoke and Sandbox install/smoke passed |
 
 Existing Windows arm64, Linux arm64/RPM/Snap and macOS PKG configurations remain available; they are outside this change's required validation baseline. macOS compatibility follows the pinned Electron runtime and actual native test evidence.
