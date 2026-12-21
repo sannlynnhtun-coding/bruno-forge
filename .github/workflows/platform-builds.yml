@@ -121,8 +121,13 @@ jobs:
         shell: bash
         run: |
           cd platform-artifacts
-          sha256sum * > ../CHECKSUMS-${{ matrix.target }}-${{ matrix.arch }}.txt
-          mv ../CHECKSUMS-${{ matrix.target }}-${{ matrix.arch }}.txt .
+          node <<'NODE'
+          const fs = require('fs');
+          const crypto = require('crypto');
+          const files = fs.readdirSync('.').filter(name => /\.(exe|AppImage|deb|dmg|zip)$/.test(name)).sort();
+          const lines = files.map(name => crypto.createHash('sha256').update(fs.readFileSync(name)).digest('hex') + '  ' + name);
+          fs.writeFileSync('CHECKSUMS-${{ matrix.target }}-${{ matrix.arch }}.txt', lines.join('\n') + '\n');
+          NODE
 
       - name: Upload development packages
         if: always()
