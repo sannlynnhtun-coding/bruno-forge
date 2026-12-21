@@ -288,7 +288,8 @@ export const test = baseTest.extend<
         }
 
         const app = await playwright._electron.launch({
-          args: [electronAppPath, '--disable-gpu'],
+          ...(process.env.BRUNO_PACKAGED_EXECUTABLE ? { executablePath: process.env.BRUNO_PACKAGED_EXECUTABLE, chromiumSandbox: true } : {}),
+          args: process.env.BRUNO_PACKAGED_EXECUTABLE ? ['--disable-gpu'] : [electronAppPath, '--disable-gpu'],
           env: {
             ...process.env,
             ELECTRON_USER_DATA_PATH: userDataPath,

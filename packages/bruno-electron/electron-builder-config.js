@@ -1,6 +1,7 @@
 require('dotenv').config({ path: process.env.DOTENV_PATH });
 
 const isBenchmark = process.env.BRUNO_BENCHMARK === 'true';
+const isRelease = process.env.BRUNO_RELEASE_BUILD === 'true';
 
 const config = {
   appId: 'com.usebruno.app',
@@ -24,6 +25,7 @@ const config = {
   ],
   files: ['**/*'],
   afterSign: 'notarize.js',
+  forceCodeSigning: isRelease,
   mac: {
     artifactName: '${name}_${version}_${arch}_${os}.${ext}',
     category: 'public.app-category.developer-tools',
@@ -42,12 +44,11 @@ const config = {
       }
     ],
     icon: 'resources/icons/mac/icon.icns',
-    hardenedRuntime: true,
-    identity: 'Anoop MD (W7LPPWA48L)',
+    hardenedRuntime: isRelease,
+    identity: isRelease ? process.env.CSC_NAME : '-',
     entitlements: 'resources/entitlements.mac.plist',
     entitlementsInherit: 'resources/entitlements.mac.plist',
     notarize: false,
-    requirements: 'resources/app-requirements.txt',
     protocols: [
       {
         name: 'Bruno',
@@ -90,16 +91,16 @@ const config = {
   deb: {
     // Docs: https://www.electron.build/configuration/linux#debian-package-options
     depends: [
-      'libgtk-3-0',
+      'libgtk-3-0t64 | libgtk-3-0',
       'libnotify4',
       'libnss3',
       'libxss1',
       'libxtst6',
       'xdg-utils',
-      'libatspi2.0-0',
+      'libatspi2.0-0t64 | libatspi2.0-0',
       'libuuid1',
       'libsecret-1-0',
-      'libasound2' // #1036
+      'libasound2t64 | libasound2' // Ubuntu 24.04 renamed the runtime package.
     ]
   },
   // Bundle git so Snap/sandbox installs can find it (#5667)

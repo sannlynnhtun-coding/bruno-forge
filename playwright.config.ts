@@ -24,6 +24,7 @@ export default defineConfig({
       name: 'default',
       testDir: './e2e/tests',
       testIgnore: [
+        'platform/**', // packaged apps use playwright.packaged.config.ts
         'ssl/**', // custom CA certificate tests require separate server setup and certificate generation
         'auth/**', // auth tests have their own project
         'benchmarks/**',

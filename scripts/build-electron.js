@@ -1,132 +1,105 @@
-const os = require('os');
-const fs = require('fs-extra');
-const util = require('util');
-const spawn = util.promisify(require('child_process').spawn);
-const path = require('path');
+const fs = require('node:fs/promises');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
 
-async function deleteFileIfExists(filePath) {
-  try {
-    const exists = await fs.pathExists(filePath);
-    if (exists) {
-      await fs.remove(filePath);
-      console.log(`${filePath} has been successfully deleted.`);
-    } else {
-      console.log(`${filePath} does not exist.`);
-    }
-  } catch (err) {
-    console.error(`Error while checking the existence of ${filePath}: ${err}`);
+const platforms = { mac: 'darwin', pkg: 'darwin', win: 'win32', linux: 'linux', deb: 'linux', rpm: 'linux', snap: 'linux' };
+
+function parseOptions(args, platform = process.platform, arch = process.arch) {
+  const hostTarget = { darwin: 'mac', win32: 'win', linux: 'linux' }[platform];
+  if (!hostTarget) throw new Error('Unsupported host: ' + platform);
+  const options = { target: hostTarget, arch, release: false };
+  const seen = new Set();
+  for (const arg of args) {
+    const match = /^(--target|--arch)=(.+)$/.exec(arg);
+    const key = arg === '--release' ? 'release' : match?.[1].slice(2);
+    if (!key || seen.has(key)) throw new Error('Invalid or duplicate build argument: ' + arg);
+    seen.add(key);
+    options[key] = key === 'release' ? true : match[2];
   }
+  if (!Object.hasOwn(platforms, options.target)) throw new Error('Unsupported target: ' + options.target);
+  if (!['x64', 'arm64'].includes(options.arch)) throw new Error('Unsupported architecture: ' + options.arch);
+  if (platforms[options.target] !== platform) throw new Error('Use a native host for target: ' + options.target);
+  return options;
 }
 
-async function copyFolderIfExists(srcPath, destPath) {
-  try {
-    const exists = await fs.pathExists(srcPath);
-    if (exists) {
-      await fs.copy(srcPath, destPath);
-      console.log(`${srcPath} has been successfully copied.`);
-    } else {
-      console.log(`${srcPath} was not copied as it does not exist.`);
-    }
-  } catch (err) {
-    console.error(`Error while checking the existence of ${srcPath}: ${err}`);
-  }
-}
-
-async function removeSourceMapFiles(directory) {
-  try {
-    const files = await fs.readdir(directory);
-    for (const file of files) {
-      if (file.endsWith('.map')) {
-        const filePath = path.join(directory, file);
-        await fs.remove(filePath);
-        console.log(`${filePath} has been successfully deleted.`);
-      }
-    }
-  } catch (error) {
-    console.error(`Error while deleting .map files: ${error}`);
-  }
-}
-
-async function execCommandWithOutput(command) {
-  return new Promise(async (resolve, reject) => {
-    const childProcess = await spawn(command, {
-      stdio: 'inherit',
-      shell: true
-    });
-    childProcess.on('error', (error) => {
-      reject(error);
-    });
-    childProcess.on('exit', (code) => {
-      if (code === 0) {
-        resolve();
-      } else {
-        reject(new Error(`Command exited with code ${code}.`));
-      }
+function runCommand(command, args, options, spawnProcess = spawn) {
+  return new Promise((resolve, reject) => {
+    const child = spawnProcess(command, args, { ...options, stdio: 'inherit', shell: false });
+    child.once('error', reject);
+    child.once('close', (code, signal) => {
+      if (code === 0) resolve();
+      else reject(new Error('Packaging failed (' + (signal || code) + ')'));
     });
   });
 }
 
-async function main() {
-  try {
-    // Remove out directory
-    await deleteFileIfExists('packages/bruno-electron/out');
-
-    // Remove web directory
-    await deleteFileIfExists('packages/bruno-electron/web');
-
-    // Create a new web directory
-    await fs.ensureDir('packages/bruno-electron/web');
-    console.log('The directory has been created successfully!');
-
-    // Copy build
-    await copyFolderIfExists('packages/bruno-app/dist', 'packages/bruno-electron/web');
-
-    // Update static paths
-    const files = await fs.readdir('packages/bruno-electron/web');
-    for (const file of files) {
-      if (file.endsWith('.html')) {
-        let content = await fs.readFile(`packages/bruno-electron/web/${file}`, 'utf8');
-        content = content.replace(/\/static/g, './static');
-        await fs.writeFile(`packages/bruno-electron/web/${file}`, content);
-      }
+async function rewriteAssets(directory) {
+  for (const entry of await fs.readdir(directory, { withFileTypes: true })) {
+    const file = path.join(directory, entry.name);
+    if (entry.isDirectory()) {
+      await rewriteAssets(file);
+    } else if (entry.name.endsWith('.map')) {
+      await fs.rm(file);
+    } else if (/\.(html|css)$/.test(entry.name)) {
+      const content = await fs.readFile(file, 'utf8');
+      const updated = entry.name.endsWith('.html')
+        ? content.replace(/\/static\//g, './static/')
+        : content.replace(/\/static\/font/g, '../../static/font');
+      await fs.writeFile(file, updated);
     }
-
-    // update font load paths
-    const cssDir = path.join('packages/bruno-electron/web/static/css');
-    try {
-      const cssFiles = await fs.readdir(cssDir);
-      for (const file of cssFiles) {
-        if (file.endsWith('.css')) {
-          const filePath = path.join(cssDir, file);
-          let content = await fs.readFile(filePath, 'utf8');
-          content = content.replace(/\/static\/font/g, '../../static/font');
-          await fs.writeFile(filePath, content);
-        }
-      }
-    } catch (error) {
-      console.error(`Error updating font paths: ${error}`);
-    }
-
-    // Remove sourcemaps
-    await removeSourceMapFiles('packages/bruno-electron/web');
-
-    // Run npm dist command
-    console.log('Building the Electron distribution');
-
-    // Determine the OS and set the appropriate argument
-    let osArg;
-    if (os.platform() === 'win32') {
-      osArg = 'win';
-    } else if (os.platform() === 'darwin') {
-      osArg = 'mac';
-    } else {
-      osArg = 'linux';
-    }
-
-    await execCommandWithOutput(`npm run dist:${osArg} --workspace=packages/bruno-electron`);
-  } catch (error) {
-    console.error('An error occurred:', error);
   }
 }
 
-main();
+async function build(args = process.argv.slice(2), root = path.resolve(__dirname, '..'), run = runCommand) {
+  const options = parseOptions(args);
+  const dist = path.join(root, 'packages/bruno-app/dist');
+  const electron = path.join(root, 'packages/bruno-electron');
+  // Validate before clearing previous output.
+  try {
+    await fs.access(path.join(dist, 'index.html'));
+    await fs.access(path.join(dist, 'static/css'));
+  } catch (error) {
+    throw new Error('Missing renderer build; run npm run build:web first', { cause: error });
+  }
+  if (options.release && platforms[options.target] === 'darwin') {
+    require('../packages/bruno-electron/notarize').getCredentials();
+  }
+  if (options.release && options.target === 'win' && !process.env.WIN_CSC_LINK && !process.env.CSC_LINK) {
+    throw new Error('Windows release requires WIN_CSC_LINK or CSC_LINK');
+  }
+
+  const web = path.join(electron, 'web');
+  for (const name of ['out', 'web']) {
+    await fs.rm(path.join(electron, name), { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
+  await fs.cp(dist, web, { recursive: true });
+  await rewriteAssets(web);
+
+  const targetArgs = {
+    mac: ['--mac', 'dmg', 'zip'],
+    pkg: ['--mac', 'pkg'],
+    win: ['--win', 'nsis'],
+    linux: ['--linux', 'AppImage'],
+    deb: ['--linux', 'deb'],
+    rpm: ['--linux', 'rpm'],
+    snap: ['--linux', 'snap']
+  }[options.target];
+  console.log('Packaging ' + options.target + '/' + options.arch + ' (' + (options.release ? 'release' : 'development') + ')');
+  // Invoke Node directly so Windows never needs to quote npm.cmd or paths through a shell.
+  await run(process.execPath, [
+    path.join(root, 'node_modules/electron-builder/cli.js'),
+    ...targetArgs,
+    '--' + options.arch,
+    '--config', 'electron-builder-config.js',
+    '--publish', 'never'
+  ], { cwd: electron, env: { ...process.env, BRUNO_RELEASE_BUILD: String(options.release) } });
+}
+
+if (require.main === module) {
+  build().catch((error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { parseOptions, build, runCommand };

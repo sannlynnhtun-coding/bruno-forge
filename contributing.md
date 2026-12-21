@@ -215,3 +215,7 @@ Please also follow our [coding standards](CODING_STANDARDS.md).
     - Example: feature/dark-mode
   - bugfix/[bug name]: This branch should contain only bug fixes for a specific bug
     - Example bugfix/bug-1
+
+## Native desktop builds
+
+See [Bruno Forge platform support](docs/platform-support.md) for native packaging, development versus release signing, hosted CI and packaged smoke commands. Run `npm run test:build` for focused dependency-free packaging checks.

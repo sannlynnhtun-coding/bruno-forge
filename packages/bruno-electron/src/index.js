@@ -22,7 +22,7 @@ const { getAppUrl, isAppUrl, restrictIpcToAppFrames } = require('./utils/trusted
 // NOTE(security): Must run before any ipcMain.handle/on registration below.
 restrictIpcToAppFrames(ipcMain);
 
-if (isDev && process.env.ELECTRON_USER_DATA_PATH) {
+if ((isDev || process.env.PLAYWRIGHT === 'true') && process.env.ELECTRON_USER_DATA_PATH) {
   console.debug('`ELECTRON_USER_DATA_PATH` found, modifying `userData` path: \n'
     + `\t${app.getPath('userData')} -> ${process.env.ELECTRON_USER_DATA_PATH}`);
 
@@ -117,6 +117,7 @@ const isWindows = process.platform === 'win32';
 const isLinux = process.platform === 'linux';
 
 let mainWindow;
+let quitInProgress = false;
 let appProtocolUrl;
 
 // Helper function to save zoom percentage to preferences and notify renderer
@@ -168,15 +169,15 @@ if (useSingleInstance && !gotTheLock) {
 } else {
   // This is the primary instance (or single instance is disabled)
 
-  // Try to remove any existing registrations
-  app.removeAsDefaultProtocolClient('bruno');
-  // Register as default handler for `bruno://` protocol URLs
-  app.setAsDefaultProtocolClient('bruno');
+  if (process.env.PLAYWRIGHT !== 'true') {
+    app.removeAsDefaultProtocolClient('bruno');
+    app.setAsDefaultProtocolClient('bruno');
 
-  if (isLinux) {
-    try {
-      execSync('xdg-mime default bruno.desktop x-scheme-handler/bruno');
-    } catch (err) {}
+    if (isLinux) {
+      try {
+        execSync('xdg-mime default bruno.desktop x-scheme-handler/bruno');
+      } catch (err) {}
+    }
   }
 
   // Handle protocol URLs for MacOS
@@ -428,6 +429,11 @@ app.on('ready', async () => {
 
   mainWindow.on('close', (e) => {
     e.preventDefault();
+    if (isMac && !quitInProgress) {
+      // Keep drafts and registered IPC alive until Dock activation or explicit Quit.
+      mainWindow.hide();
+      return;
+    }
     terminalManager.cleanup(mainWindow.webContents);
     ipcMain.emit('main:start-quit-flow');
   });
@@ -587,7 +593,6 @@ app.on('ready', async () => {
 // finishes, otherwise the main process exits while native watcher cleanup
 // is mid-flight, and Chromium helper processes can detect the broken IPC
 // channel and abort(), producing the macOS "quit unexpectedly" dialog.
-let quitInProgress = false;
 app.on('before-quit', (event) => {
   if (quitInProgress) return;
   quitInProgress = true;
@@ -629,7 +634,7 @@ app.on('before-quit', (event) => {
     systemMonitor.stop();
 
     try {
-      terminalManager.killAll();
+      await terminalManager.killAll();
     } catch (err) {
       console.error('Failed to kill all terminals on quit', err);
     }
@@ -639,6 +644,13 @@ app.on('before-quit', (event) => {
 });
 
 app.on('window-all-closed', app.quit);
+
+app.on('activate', () => {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.show();
+    mainWindow.focus();
+  }
+});
 
 // Open collection from Recent menu (#1521)
 app.on('open-file', (event, path) => {

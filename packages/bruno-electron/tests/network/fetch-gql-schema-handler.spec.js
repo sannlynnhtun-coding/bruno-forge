@@ -1,7 +1,14 @@
 const prepareGqlIntrospectionRequest = require('../../src/ipc/network/prepare-gql-introspection-request');
 const { fetchGqlSchemaHandler } = require('../../src/ipc/network');
 
-// Mock only the prepare-gql-introspection-request to avoid network calls
+// Variable precedence must not depend on the public endpoint being reachable.
+jest.mock('../../src/ipc/network/axios-instance', () => ({
+  makeAxiosInstance: () => jest.requireActual('axios').create({
+    adapter: async (config) => ({ data: {}, status: 200, statusText: 'OK', headers: {}, config })
+  }),
+  completeOpenHop: jest.fn()
+}));
+
 jest.mock('../../src/ipc/network/prepare-gql-introspection-request', () => {
   return jest.fn().mockImplementation((endpoint, vars, request, root) => {
     return {

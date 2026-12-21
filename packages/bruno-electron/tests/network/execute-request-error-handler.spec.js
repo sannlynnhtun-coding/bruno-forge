@@ -83,14 +83,8 @@ describe('executeRequestOnFailHandler', () => {
     const mockHandler = jest.fn();
     const request = { onFailHandler: mockHandler };
 
-    let error;
-    try {
-      await axios.get('https://this-domain-definitely-does-not-exist-12345.com/api/test', {
-        timeout: 5000
-      });
-    } catch (err) {
-      error = err;
-    }
+    // This helper forwards an existing error; DNS timing is outside its contract.
+    const error = new axios.AxiosError('getaddrinfo ENOTFOUND test.invalid', 'ENOTFOUND');
 
     // Verify this is actually a hard error (no response)
     expect(error.response).toBeUndefined();
@@ -105,14 +99,7 @@ describe('executeRequestOnFailHandler', () => {
     const mockHandler = jest.fn();
     const request = { onFailHandler: mockHandler };
 
-    let error;
-    try {
-      await axios.get('http://192.168.255.255:9999/api/test', {
-        timeout: 100
-      });
-    } catch (err) {
-      error = err;
-    }
+    const error = new axios.AxiosError('timeout of 100ms exceeded', 'ECONNABORTED');
 
     // Verify this is actually a hard error (no response)
     expect(error.response).toBeUndefined();

@@ -1,3 +1,5 @@
+> Bruno Local 0.2.0: [Windows and Linux release packages](https://github.com/sannlynnhtun-coding/bruno-forge/releases/tag/bruno-local-v0.2.0). Windows builds are unsigned. See [platform validation](docs/platform-support.md); macOS native validation remains pending.
+
 <br />
 <img src="assets/images/logo-transparent.png" width="80"/>
 
@@ -73,6 +75,8 @@ You can explore our [paid versions](https://www.usebruno.com/pricing) to see if 
 - [License 📄](#license-)
 
 ## Installation
+
+For this fork's native macOS, Linux and Windows build commands and validation status, see [Bruno Forge platform support](docs/platform-support.md). The upstream downloads below are not validation of this fork's artifacts.
 
 Bruno is available as binary download [on our website](https://www.usebruno.com/downloads) for Mac, Windows and Linux.
 

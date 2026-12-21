@@ -2,7 +2,9 @@ name: macOS Tests
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'release/*']
+    branches: [main, 'release/v*']
+  pull_request:
+    branches: [main, 'release/v*']
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -83,10 +85,7 @@ jobs:
   e2e-test:
     name: Playwright E2E Tests (macOS)
     timeout-minutes: 240
-    runs-on: 
-      - macOS
-      - self-hosted
-      - e2e
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v6
 

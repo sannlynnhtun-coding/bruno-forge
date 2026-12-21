@@ -7,6 +7,7 @@ const isDev = require('electron-is-dev');
 class TerminalManager {
   constructor() {
     this.terminals = new Map();
+    this.pendingExits = new Set();
     this.setupIpcHandlers();
   }
 
@@ -31,6 +32,10 @@ class TerminalManager {
           env: process.env
         });
 
+        let resolveExit;
+        const exited = new Promise((resolve) => { resolveExit = resolve; });
+        this.pendingExits.add(exited);
+
         // Store terminal session
         this.terminals.set(sessionId, {
           pty: ptyProcess,
@@ -51,6 +56,8 @@ class TerminalManager {
 
         // Handle terminal exit
         ptyProcess.onExit(({ exitCode, signal }) => {
+          this.pendingExits.delete(exited);
+          resolveExit();
           try {
             this.terminals.delete(sessionId);
             if (event.sender && !event.sender.isDestroyed()) {
@@ -167,7 +174,7 @@ class TerminalManager {
   }
 
   // Kill all terminals
-  killAll() {
+  async killAll() {
     for (const [sessionId, terminal] of this.terminals.entries()) {
       try {
         terminal.pty.kill();
@@ -176,6 +183,21 @@ class TerminalManager {
       }
     }
     this.terminals.clear();
+    // Windows kill() schedules console cleanup; finish it before app.exit().
+    let timeout;
+    try {
+      await Promise.race([
+        Promise.all([...this.pendingExits]),
+        new Promise((resolve) => {
+          timeout = setTimeout(() => {
+            console.warn('Timed out waiting for terminal processes to exit');
+            resolve();
+          }, 10000);
+        })
+      ]);
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 }
 

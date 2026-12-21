@@ -46,6 +46,8 @@ yarn-error.log*
 /renderer/out/
 /test-results/
 /playwright-report/
+/platform-artifacts/
+/.packaged-smoke/
 /playwright/.cache/
 /keycloak-logs/
 
