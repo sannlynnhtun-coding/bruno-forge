@@ -5,6 +5,13 @@ def gh(*args):
 def api(path): return json.loads(gh('api','repos/'+repo+'/'+path))
 def protected(d):
  return {**{k:d[k] for k in ['id','name','tag_name','body','published_at','draft','prerelease']},'assets':sorted([{k:a[k] for k in ['id','name','size','digest']} for a in d['assets']],key=lambda a:a['name'])}
+subprocess.run(['git','fetch','origin','tag',tag,'--depth=1'],check=True)
+subprocess.run(['git','diff','--exit-code',tag,'HEAD','--','packages','scripts','e2e','package.json','package-lock.json'],check=True)
+prior=api('actions/runs/50903451984')
+assert prior['head_sha']=='557607b5a3d08ea947d3e8e33c6991887201dbcb'
+prior_jobs=api('actions/runs/50903451984/jobs?per_page=100')['jobs']
+for name in ['Package and smoke (win/x64)','Package and smoke (linux/x64)','Package and smoke (mac/x64)']:
+ assert any(job['name']==name and job['conclusion']=='success' for job in prior_jobs),name
 old=protected(api('releases/491707696'))
 expected_old=json.loads(pathlib.Path('.github/release-020-protected.json').read_text())
 assert old==protected(expected_old),'0.2.0 metadata changed'
@@ -29,7 +36,7 @@ run_url=f'https://github.com/{repo}/actions/runs/{os.environ["GITHUB_RUN_ID"]}'
 validation=f'''# Bruno Local 0.2.1 validation
 
 Source: {os.environ['GITHUB_SHA']}
-Native build/test run: {run_url}
+Native ARM/publishing run: {run_url}\nWindows, Linux and Intel Mac validation: https://github.com/sannlynnhtun-coding/bruno-forge/actions/runs/50903451984\nApplication sources match the unchanged bruno-local-v0.2.1 tag.
 
 All four native jobs passed build/signing-contract, Electron and SQLite tests before packaging. Final packaged smokes asserted version 0.2.1, native architecture, packaged mode, isolated profiles and enabled Chromium sandboxing. They exercised request/environment persistence, Unicode paths, local HTTP, SQLite, PTY output/cleanup, shutdown and restart. Mac checks included close/hide/activate.
 
