@@ -54,3 +54,7 @@ The local validation container is stopped and retained with native dependencies 
 ## macOS continuation
 
 The user confirmed that no Mac is available. No configured Mac/SSH host or macOS VM was found, so T010 remains open. The ten local build/signing-contract tests passed again on Windows; their Apple responses are simulated and do not establish native macOS launch/signing readiness. Windows packaged regression passed again (23.0 seconds total). Windows/Linux artifact hashes remain unchanged. Linux extracted-AppImage (18.7 seconds total) and installed-DEB (17.8 seconds total) regressions and all ten build/signing-contract tests passed again; the output report retains the results. No application code, dependencies, lockfile or binaries changed in this continuation.
+
+## Authorized Windows/Linux release 0.2.0
+
+The user authorized GitHub publication of version 0.2.0 and explicitly accepted unsigned Windows packages. All final versioned Windows, AppImage and DEB smokes passed, including fresh Windows Sandbox and DEB installation. See [the release validation record](../../docs/releases/0.2.0.md) for artifact hashes, tests and limitations. macOS assets remain excluded; T010 stays open.
