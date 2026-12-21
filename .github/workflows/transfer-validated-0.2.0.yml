@@ -1,0 +1,85 @@
+name: Assemble validated 0.2.0 release assets
+
+on:
+  push:
+    branches: [release-transfer-0.2.0]
+    paths: [.github/workflows/transfer-validated-0.2.0.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  assemble:
+    if: github.repository == 'sannlynnhtun-coding/bruno-forge'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Download verified transfer pieces
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/$GH_REPO/releases/491707696 --jq .draft)" = true
+          mkdir parts
+          gh api --paginate repos/$GH_REPO/releases/491707696/assets --jq '.[] | select(.name | startswith("transfer-0.2.0-")) | [.id,.name] | @tsv' > transfer-assets.tsv
+          while IFS=$'\t' read -r id name; do
+            [[ "$name" =~ ^transfer-0\.2\.0-[A-Za-z0-9._-]+$ ]]
+            gh api repos/$GH_REPO/releases/assets/$id -H 'Accept: application/octet-stream' > "parts/$name"
+          done < transfer-assets.tsv
+          echo 'f97835420d30b0bd7f61fcc3ea36934285194153d2f403a1fe7fa9d84c6fe15d  parts/transfer-0.2.0-manifest.json' | sha256sum -c -
+
+      - name: Reassemble the exact locally validated files
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path('parts')
+          manifest = json.loads((root / 'transfer-0.2.0-manifest.json').read_text())
+          assert manifest['release'] == 'bruno-local-v0.2.0'
+          output = pathlib.Path('packages')
+          output.mkdir()
+          for asset in manifest['assets']:
+              assert pathlib.Path(asset['name']).name == asset['name']
+              destination = output / asset['name']
+              digest = hashlib.sha256()
+              with destination.open('wb') as target:
+                  for part in asset['parts']:
+                      assert pathlib.Path(part['name']).name == part['name']
+                      data = (root / part['name']).read_bytes()
+                      assert len(data) == part['bytes']
+                      assert hashlib.sha256(data).hexdigest() == part['sha256']
+                      target.write(data)
+                      digest.update(data)
+              assert destination.stat().st_size == asset['bytes']
+              assert digest.hexdigest() == asset['sha256']
+              print(asset['name'], digest.hexdigest())
+          PY
+
+      - name: Upload and verify final package digests
+        run: |
+          gh release upload bruno-local-v0.2.0 packages/* --clobber
+          gh api repos/$GH_REPO/releases/491707696 > release-metadata.json
+          gh api --paginate repos/$GH_REPO/releases/491707696/assets --jq '.[] | [.name,.state,.size,.digest] | @tsv' > release-assets.tsv
+          python3 - <<'PY'
+          import csv, json, pathlib
+          manifest = json.loads(pathlib.Path('parts/transfer-0.2.0-manifest.json').read_text())
+          release = json.loads(pathlib.Path('release-metadata.json').read_text())
+          assert release['draft'] and release['tag_name'] == manifest['release']
+          rows = csv.reader(pathlib.Path('release-assets.tsv').open(), delimiter='\t')
+          actual = {name: {'state': state, 'size': int(size), 'digest': digest} for name, state, size, digest in rows}
+          for expected in manifest['assets']:
+              asset = actual[expected['name']]
+              assert asset['state'] == 'uploaded'
+              assert asset['size'] == expected['bytes']
+              assert asset['digest'] == 'sha256:' + expected['sha256']
+          print('All final package digests match the locally validated files.')
+          PY
+
+      - name: Remove transfer-only pieces from the draft
+        run: |
+          set -euo pipefail
+          gh api --paginate repos/$GH_REPO/releases/491707696/assets --jq '.[] | select(.name | startswith("transfer-0.2.0-")) | .id' > transfer-asset-ids.txt
+          while read -r id; do
+            gh api --method DELETE repos/$GH_REPO/releases/assets/$id
+          done < transfer-asset-ids.txt
+          test "$(gh api repos/$GH_REPO/releases/491707696 --jq '.assets | length')" = 5
