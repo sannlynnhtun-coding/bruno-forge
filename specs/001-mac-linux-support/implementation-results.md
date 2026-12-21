@@ -58,3 +58,16 @@ The user confirmed that no Mac is available. No configured Mac/SSH host or macOS
 ## Authorized Windows/Linux release 0.2.0
 
 The user authorized GitHub publication of version 0.2.0 and explicitly accepted unsigned Windows packages. All final versioned Windows, AppImage and DEB smokes passed, including fresh Windows Sandbox and DEB installation. See [the release validation record](../../docs/releases/0.2.0.md) for artifact hashes, tests and limitations. macOS assets remain excluded; T010 stays open.
+
+## Hosted macOS retry: native development validation passed
+
+[Native platform package run 50891443703](https://github.com/sannlynnhtun-coding/bruno-forge/actions/runs/50891443703), source commit 657b0bfe63d3686f4908cde0d02ac0d07905d84b, completed successfully for native macOS Intel x64 and Apple Silicon arm64, Windows x64 and Linux x64. The first ARM attempt was cancelled before execution because GitHub could not allocate a hosted runner. Retrying that job obtained a real Apple Silicon runner; no Intel-to-ARM cross-build fallback was needed.
+
+Both native Mac jobs passed dependency/shared builds, architecture/build contracts, Electron/SQLite tests, production renderer and DMG/ZIP packaging, and native packaged-app smokes for ZIP contents and mounted DMG. The smoke asserts packaged mode, version 0.2.0, native architecture, isolated profiles and enabled Chromium sandboxing; it exercises requests/environments, Unicode paths, SQLite, PTY output/cleanup, shutdown/restart and Mac close/hide/activate behavior. Each native Mac job passed 97 Electron suites / 2,148 tests / 1 skipped and all 61 SQLite tests.
+
+Development artifacts:
+
+- [Intel DMG and ZIP](https://github.com/sannlynnhtun-coding/bruno-forge/actions/runs/50891443703/artifacts/17477827323)
+- [Apple Silicon DMG and ZIP](https://github.com/sannlynnhtun-coding/bruno-forge/actions/runs/50891443703/artifacts/17479222508)
+
+These are ad-hoc development packages. Developer ID signing, notarization and normal Gatekeeper installation/acceptance remain unverified, so T010 remains open for those release checks. No Mac artifact was added to the published Windows/Linux 0.2.0 release; its tag and existing five assets remain unchanged. The application sources and dependencies were unchanged for this retry.

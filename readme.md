@@ -1,4 +1,4 @@
-> Bruno Local 0.2.0: [Windows and Linux release packages](https://github.com/sannlynnhtun-coding/bruno-forge/releases/tag/bruno-local-v0.2.0). Windows builds are unsigned. See [platform validation](docs/platform-support.md); macOS native validation remains pending.
+> Bruno Local 0.2.0: [Windows and Linux release packages](https://github.com/sannlynnhtun-coding/bruno-forge/releases/tag/bruno-local-v0.2.0). Windows builds are unsigned. See [platform validation](docs/platform-support.md); native macOS development smokes now pass on Intel and Apple Silicon; Developer ID signing/notarization remain unverified.
 
 <br />
 <img src="assets/images/logo-transparent.png" width="80"/>

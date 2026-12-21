@@ -1,15 +1,17 @@
 # Bruno Forge desktop platform support
 
-This fork has native packaging commands and a hosted package-validation workflow. Windows x64 build, packaged smoke, and isolated NSIS installation/smoke have passed locally. Ubuntu 24.04 x64 AppImage extract-and-run and installed DEB validation also passed. macOS native validation remains unverified. Do not treat upstream Bruno downloads or CI configuration as proof that a fork artifact is verified.
+This fork has native packaging commands and a hosted package-validation workflow. Windows x64 build, packaged smoke, and isolated NSIS installation/smoke have passed locally. Ubuntu 24.04 x64 AppImage extract-and-run and installed DEB validation also passed. Native macOS Intel and Apple Silicon DMG/ZIP development smokes have also passed on hosted Macs. Developer ID signing, notarization and Gatekeeper acceptance remain unverified. Do not treat upstream Bruno downloads or CI configuration as proof that a fork artifact is verified.
 
 ## Validation matrix
 
 | Platform | Architecture | Formats | Status for this change |
 |---|---|---|---|
-| macOS | Intel x64 | DMG, ZIP | Unverified |
-| macOS | Apple Silicon arm64 | DMG, ZIP | Unverified |
+| macOS | Intel x64 | DMG, ZIP | Native development smokes passed; signed-release checks unverified |
+| macOS | Apple Silicon arm64 | DMG, ZIP | Native development smokes passed; signed-release checks unverified |
 | Ubuntu 24.04 | x64 | AppImage, DEB | AppImage extract-and-run and installed DEB smoke passed |
 | Windows | x64 | NSIS installer | Build, host smoke and Sandbox install/smoke passed |
+
+[Native macOS validation](https://github.com/sannlynnhtun-coding/bruno-forge/actions/runs/50891443703) passed both ZIP and mounted-DMG smokes on Intel x64 and Apple Silicon arm64 runners. The smoke verifies version 0.2.0, isolated profiles, request/environment persistence, Unicode paths, SQLite, PTY cleanup, shutdown/restart and Mac close/hide/activate behavior. These are ad-hoc development packages, not Developer ID signed or notarized releases. T010 stays open for the remaining signed-release/Gatekeeper checks.
 
 Existing Windows arm64, Linux arm64/RPM/Snap and macOS PKG configurations remain available; they are outside this change's required validation baseline. macOS compatibility follows the pinned Electron runtime and actual native test evidence.
 
@@ -88,7 +90,7 @@ The smoke creates a spaces/Unicode collection path, persists an environment-back
 
 .github/workflows/platform-builds.yml runs these checks on native hosted runners, testing ZIP/DMG contents, extracted AppImage, installed DEB and installed NSIS. Its Linux sandbox setup grants the extracted/installed sandbox helper the ownership/mode required on the disposable runner; it does not disable Chromium's sandbox or alter the distributed artifact.
 
-Before declaring support, review passing native CI and perform normal user installation/launch (including AppImage runtime/FUSE, desktop Git/shell discovery and signed macOS Gatekeeper checks). Record evidence in specs/001-mac-linux-support/implementation-results.md. Windows x64 and Ubuntu 24.04 x64 headless container validation passed, including AppImage extraction/extract-and-run and installed DEB. Desktop FUSE launch, native macOS validation and signed release readiness remain pending.
+Before declaring support, review passing native CI and perform normal user installation/launch (including AppImage runtime/FUSE, desktop Git/shell discovery and signed macOS Gatekeeper checks). Record evidence in specs/001-mac-linux-support/implementation-results.md. Windows x64 and Ubuntu 24.04 x64 headless container validation passed, including AppImage extraction/extract-and-run and installed DEB. Desktop FUSE launch and macOS Developer ID signing, notarization and Gatekeeper checks remain pending.
 
 When validating Ubuntu in a container with Windows-backed cache mounts, keep APT's temporary files on native Linux storage (for example, TMPDIR=/tmp). A Windows-backed TMPDIR caused gpgv verification failures in local validation; switching to /tmp verified the same repositories with the unchanged Ubuntu archive keyring. Do not disable repository signature checks. Use apt-get update -o APT::Update::Error-Mode=any to fail on incomplete metadata refreshes.
 
