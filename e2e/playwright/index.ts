@@ -3,6 +3,7 @@ import { merge } from 'lodash-es';
 import * as path from 'path';
 import * as os from 'os';
 import * as fs from 'fs';
+import { execFileSync } from 'node:child_process';
 import { version } from '../../packages/bruno-app/package.json';
 
 const electronAppPath = path.join(__dirname, '../../packages/bruno-electron');
@@ -161,7 +162,17 @@ export async function closeElectronApp(app: ElectronApplication) {
   );
 
   if (closed === WITH_TIMEOUT) {
-    try { app.process()?.kill('SIGKILL'); } catch { /* already dead */ }
+    const pid = app.process()?.pid;
+    if (pid) {
+      try {
+        // Playwright launches a separate process group on Unix; kill descendants holding its pipes too.
+        if (process.platform === 'win32') {
+          execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore', timeout: 5000 });
+        } else {
+          process.kill(-pid, 'SIGKILL');
+        }
+      } catch { /* already dead */ }
+    }
   }
 }
 
@@ -204,8 +215,7 @@ export const test = baseTest.extend<
         dirs.map((dir) => fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10 }).catch((e) => e))
       );
     },
-    // A worker can accumulate hundreds of temporary directories before cleanup.
-    { scope: 'worker', timeout: 120000 }
+    { scope: 'worker' }
   ],
 
   collectionFixturePath: async ({ createTmpDir }, use, testInfo) => {
