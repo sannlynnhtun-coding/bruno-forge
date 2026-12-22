@@ -11,6 +11,7 @@ export const fillRequestHeaderName = async (page: Page, row: Locator, name: stri
   const nameEditor = row.getByTestId('column-name').locator('.CodeMirror');
   await nameEditor.click();
   await page.keyboard.type(name);
+  await page.keyboard.press('Escape');
 };
 
 /**
