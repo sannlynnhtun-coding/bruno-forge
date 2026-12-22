@@ -204,7 +204,8 @@ export const test = baseTest.extend<
         dirs.map((dir) => fs.promises.rm(dir, { recursive: true, force: true, maxRetries: 10 }).catch((e) => e))
       );
     },
-    { scope: 'worker' }
+    // A worker can accumulate hundreds of temporary directories before cleanup.
+    { scope: 'worker', timeout: 120000 }
   ],
 
   collectionFixturePath: async ({ createTmpDir }, use, testInfo) => {
