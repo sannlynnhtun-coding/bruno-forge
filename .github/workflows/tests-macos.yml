@@ -14,7 +14,7 @@ jobs:
   unit-test:
     name: Unit Tests (macOS)
     timeout-minutes: 60
-    runs-on: macos-26
+    runs-on: macos-15-intel
     permissions:
       contents: read
     steps:
@@ -28,7 +28,7 @@ jobs:
 
   cli-test:
     name: CLI Tests (macOS)
-    runs-on: macos-26
+    runs-on: macos-15-intel
     permissions:
       checks: write
       pull-requests: write
@@ -55,7 +55,7 @@ jobs:
 
   cli-test-cache-modules:
     name: CLI Tests with experimental-cache-modules (macOS)
-    runs-on: macos-26
+    runs-on: macos-15-intel
     permissions:
       checks: write
       pull-requests: write
@@ -85,7 +85,7 @@ jobs:
   e2e-test:
     name: Playwright E2E Tests (macOS)
     timeout-minutes: 240
-    runs-on: macos-26
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v6
 
@@ -108,7 +108,7 @@ jobs:
   ssl-test:
     name: SSL Tests (macOS)
     timeout-minutes: 60
-    runs-on: macos-26
+    runs-on: macos-15-intel
     permissions:
       checks: write
       pull-requests: write
@@ -143,7 +143,7 @@ jobs:
   oauth1-tests:
     name: OAuth 1.0 Auth Tests (macOS)
     timeout-minutes: 60
-    runs-on: macos-26
+    runs-on: macos-15-intel
     permissions:
       checks: write
       pull-requests: write
@@ -166,7 +166,7 @@ jobs:
   oauth2-tests:
     name: OAuth 2.0 Auth Tests (macOS)
     timeout-minutes: 60
-    runs-on: macos-26
+    runs-on: macos-15-intel
     permissions:
       contents: read
     steps:
