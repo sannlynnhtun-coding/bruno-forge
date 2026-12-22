@@ -103,7 +103,7 @@ test.describe('websocket sticky header dropdown overlap', () => {
       await expect(textItem).toBeVisible();
 
       // Hover the last message's header — the one furthest under the open menu.
-      await websocket.message.header(total - 1).hover();
+      await websocket.message.header(total - 1).hover({ position: { x: 8, y: 12 } });
     });
 
     await test.step('Dropdown stays on top and is still clickable', async () => {
