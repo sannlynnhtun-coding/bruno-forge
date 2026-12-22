@@ -1,5 +1,6 @@
 import path from 'path';
 import { test, expect } from '../../../playwright';
+import { setWindowContentSize } from '../../../utils';
 import {
   closeAllCollections,
   mockBrowseFiles,
@@ -14,6 +15,7 @@ test.describe('Import Postman Collection with binary body mode', () => {
   });
 
   test('should import a Postman binary body and preserve the file path', async ({ page, electronApp, createTmpDir }) => {
+    await setWindowContentSize(electronApp, page, { width: 1440, height: 900 });
     const postmanFile = path.resolve(__dirname, 'fixtures', 'postman-import-binary-body-mode.json');
     const locators = buildCommonLocators(page);
     const importDir = await createTmpDir('imported-collection');
