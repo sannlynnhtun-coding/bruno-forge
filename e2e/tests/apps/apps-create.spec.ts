@@ -5,7 +5,8 @@ import {
   createApp,
   activeAppPreviewSlot,
   buildCommonLocators,
-  expandFolder
+  expandFolder,
+  scrollSidebarListTo
 } from '../../pages';
 
 const openCollectionMenu = async (page: Page, collectionName: string) => {
@@ -77,6 +78,7 @@ test.describe('Apps - creation flows', () => {
     await createApp(page, 'folder-app', { collectionName, folderName });
 
     await expandFolder(page, folderName);
+    await scrollSidebarListTo(page, appSidebarItem(page, collectionName, 'folder-app'));
     await expect(appSidebarItem(page, collectionName, 'folder-app')).toBeVisible();
     await expect(appTab(page, 'folder-app')).toBeVisible();
     await expect(activeAppPreviewSlot(page).getByTestId('collection-app')).toBeVisible({ timeout: 5000 });

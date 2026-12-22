@@ -302,8 +302,11 @@ export const expandFolder = async (page: Page, folderName: string) => {
     const locators = buildLocators(page);
     const chevron = locators.folder.chevron(folderName);
     await chevron.waitFor({ state: 'visible', timeout: 5000 });
-    const isExpanded = await chevron.evaluate((el: HTMLElement) => el.classList.contains('rotate-90'));
-    if (!isExpanded) await chevron.click();
+    await expect(async () => {
+      const isExpanded = await chevron.evaluate((el: HTMLElement) => el.classList.contains('rotate-90'));
+      if (!isExpanded) await chevron.click();
+      await expect(chevron).toContainClass('rotate-90', { timeout: 1000 });
+    }).toPass({ timeout: 5000 });
   });
 };
 
@@ -442,7 +445,7 @@ export const openExampleFromSidebar = async (page: Page, requestName: string, ex
  * @param target - The row, or a control within a row, to scroll to
  * @returns void
  */
-const scrollSidebarListTo = async (page: Page, target: Locator) => {
+export const scrollSidebarListTo = async (page: Page, target: Locator) => {
   const isRendered = () => target.isVisible().catch(() => false);
   if (await isRendered()) return;
 

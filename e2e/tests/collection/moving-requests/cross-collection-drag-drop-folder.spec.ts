@@ -8,7 +8,8 @@ import {
   createRequest,
   expandCollection,
   expandFolder,
-  openCollectionFromDialog
+  openCollectionFromDialog,
+  scrollSidebarListTo
 } from '../../../pages';
 
 test.describe('Cross-Collection Drag and Drop for folder', () => {
@@ -45,6 +46,7 @@ test.describe('Cross-Collection Drag and Drop for folder', () => {
     await test.step('The moved folder keeps the requests in their original order', async () => {
       await expandCollection(page, 'target-collection');
       await expandFolder(page, folderName);
+      await scrollSidebarListTo(page, sidebar.itemsIn('target-collection', requestNames[2]));
       await expect(sidebar.folderItemNames('target-collection', folderName)).toHaveText(requestNames);
     });
   });
