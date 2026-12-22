@@ -23,3 +23,4 @@ runs:
         
         Write-Host "starting server in background"
         Start-Process -FilePath "node" -ArgumentList "index.js" -PassThru -WindowStyle Hidden
+        Start-Process -FilePath "node" -ArgumentList "../../basic-ssl/server.js" -PassThru -WindowStyle Hidden

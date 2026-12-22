@@ -22,5 +22,6 @@ runs:
         
         echo "starting server in background"
         node index.js &
+        node ../../basic-ssl/server.js &
         
         echo "server started with PID: $!"
