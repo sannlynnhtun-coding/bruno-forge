@@ -83,10 +83,12 @@ test.describe('Environment variables table - column resize', () => {
       // Keeps Alpha clearly different from Beta's default layout, so they can't match by chance
       const current = await getEnvironmentColumnWidths(page);
       const defaultName = ((current.name + current.value + current.description) * DEFAULT_COLUMN_PROPORTIONS.name) / 100;
-      await dragEnvironmentColumnDivider(page, 'name', defaultName + 100 - current.name);
+      const targetName = Math.min(defaultName + 100, current.name + current.value - MIN_COLUMN_WIDTH);
+      expect(targetName).toBeGreaterThan(defaultName);
+      await dragEnvironmentColumnDivider(page, 'name', targetName - current.name);
 
       resized = await getEnvironmentColumnWidths(page);
-      expectClose(resized.name, defaultName + 100);
+      expectClose(resized.name, targetName);
     });
 
     await test.step('Switch to the Beta environment', async () => {
