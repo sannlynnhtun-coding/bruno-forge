@@ -109,17 +109,18 @@ export const closeAllTabs = async (page: Page) => {
 
     await clickTabContextMenuItem(page, requestTabLabel, 'close-all');
 
-    // Handle "Unsaved Transient Requests" modal if it appears
+    const confirmClose = buildModalLocators(page).byTitle('Unsaved changes');
     const discardAllButton = page.getByRole('button', { name: 'Discard All' });
-    if (await discardAllButton.isVisible({ timeout: 1000 }).catch(() => false)) {
-      await discardAllButton.click();
-    }
-
-    const saveTransientModal = page.getByTestId('save-transient-request-modal');
-    if (await saveTransientModal.isVisible({ timeout: 1000 }).catch(() => false)) {
-      await saveTransientModal.getByRole('button', { name: 'Cancel' }).click();
-      await expect(saveTransientModal).toBeHidden();
-    }
+    await expect(async () => {
+      if (await confirmClose.isVisible()) {
+        await confirmClose.getByRole('button', { name: 'Don\'t Save' }).click();
+      }
+      if (await discardAllButton.isVisible()) {
+        await discardAllButton.click();
+      }
+      await expect(confirmClose).toBeHidden({ timeout: 1000 });
+      await expect(requestTabLabel).toHaveCount(0, { timeout: 1000 });
+    }).toPass({ timeout: 15000 });
   });
 };
 

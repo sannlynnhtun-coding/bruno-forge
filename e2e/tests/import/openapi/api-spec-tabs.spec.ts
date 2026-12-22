@@ -163,7 +163,7 @@ test.describe('API specs open as workspace tabs', () => {
     await expect(sidebarItem(EDITABLE_SPEC.name)).toBeVisible();
   });
 
-  test('writes unsaved spec edits to disk before closing the tab as part of closing the others', async ({
+  test('saves confirmed spec edits before closing the tab as part of closing the others', async ({
     page,
     electronApp,
     createTmpDir
@@ -183,6 +183,10 @@ test.describe('API specs open as workspace tabs', () => {
     await createTransientRequest(page);
     await closeOtherTabsFrom(page, 'Untitled');
 
+    const confirmClose = page.locator('.bruno-modal').filter({ hasText: 'Unsaved changes' });
+    await expect(confirmClose).toBeVisible();
+    await confirmClose.getByRole('button', { name: /^Save( All)?$/ }).click();
+    await expect(confirmClose).toBeHidden();
     await expect(locators.tabs.requestTab(EDITABLE_SPEC.file)).toHaveCount(0);
     await expect
       .poll(() => fs.readFileSync(specPath, 'utf8').startsWith(EDIT_MARKER))
