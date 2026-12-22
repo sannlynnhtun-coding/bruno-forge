@@ -74,7 +74,12 @@ export type AddRowOptions = { valueFirst?: boolean };
  */
 export const scrollEnvironmentTableTo = async (page: Page, target: Locator) => {
   const isRendered = () => target.isVisible().catch(() => false);
+  const centerRenderedTarget = async () => {
+    await target.evaluate((element) => element.scrollIntoView({ block: 'center', inline: 'nearest' }));
+    await page.waitForTimeout(60);
+  };
   if (await isRendered()) {
+    await centerRenderedTarget();
     return;
   }
 
@@ -87,6 +92,7 @@ export const scrollEnvironmentTableTo = async (page: Page, target: Locator) => {
     // Let the virtualized rows mount before checking this viewport.
     await page.waitForTimeout(60);
     if (await isRendered()) {
+      await centerRenderedTarget();
       return;
     }
   }
