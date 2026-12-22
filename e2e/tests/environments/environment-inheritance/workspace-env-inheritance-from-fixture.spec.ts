@@ -18,6 +18,7 @@ import {
   runCollection,
   saveEnvironment,
   searchEnvironmentVariables,
+  scrollEnvironmentTableTo,
   selectEnvironment,
   selectResponsePaneTab,
   sendRequest,
@@ -82,6 +83,7 @@ test.describe('Workspace environment inheritance', () => {
 
     // An own row of the same name replaces the ancestor's, rather than adding a second row.
     await expect(environment.inheritedVarRow('workspace_overridden')).toHaveCount(0);
+    await scrollEnvironmentTableTo(page, environment.varRowLine('workspace_overridden'));
     await expect(environment.varRowLine('workspace_overridden')).toHaveText('from_workspace_dev');
 
     await expect(environment.inheritedVarRow('workspace_disabled')).toHaveCount(0);
@@ -105,6 +107,7 @@ test.describe('Workspace environment inheritance', () => {
 
     await test.step('An own row replaces the inherited data type, not just the value', async () => {
       await expect(environment.inheritedVarRow('workspace_typed_override')).toHaveCount(0);
+      await scrollEnvironmentTableTo(page, environment.varRowLine('workspace_typed_override'));
       await expect(environment.varRowLine('workspace_typed_override')).toHaveText('overridden_in_workspace_dev');
       await expect(
         dataTypeSelector.typeLabel(environment.varRow('workspace_typed_override'))
@@ -176,6 +179,7 @@ test.describe('Workspace environment inheritance', () => {
       await environment.inheritedVarSource('workspace_base_only').click();
 
       await expect(environment.detailsTitle()).toHaveText('workspace_base');
+      await scrollEnvironmentTableTo(page, environment.varRowLine('workspace_base_only'));
       await expect(environment.varRowLine('workspace_base_only')).toHaveText('from_workspace_base');
     });
 
@@ -198,6 +202,7 @@ test.describe('Workspace environment inheritance', () => {
 
     await expect(modal.byTitle('Unsaved changes')).toBeVisible();
     await expect(environment.detailsTitle()).toHaveText('workspace_dev');
+    await scrollEnvironmentTableTo(page, environment.varRowLine('workspace_overridden'));
     await expect(environment.varRowLine('workspace_overridden')).toHaveText('edited_but_unsaved');
 
     await modal.closeButton().click();
@@ -319,6 +324,7 @@ test.describe('Workspace environment inheritance', () => {
     await expect(environment.varRow('workspace_base_only')).toHaveCount(0);
 
     // `workspace_session_id` was written with a different value, so it becomes a row of its own.
+    await scrollEnvironmentTableTo(page, environment.varRowLine('workspace_session_id'));
     await expect(environment.varRowLine('workspace_session_id')).toHaveText('script_session');
     await expect(environment.inheritedVarRow('workspace_session_id')).toHaveCount(0);
 

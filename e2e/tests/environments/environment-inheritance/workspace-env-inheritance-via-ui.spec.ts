@@ -33,6 +33,7 @@ import {
   saveEnvironment,
   saveRequest,
   searchEnvironmentVariables,
+  scrollEnvironmentTableTo,
   selectEnvironment,
   selectRequestBodyMode,
   selectRequestPaneTab,
@@ -314,6 +315,7 @@ test.describe('Workspace environment inheritance, authored in the app', () => {
 
     // An own row of the same name replaces the ancestor's, rather than adding a second row.
     await expect(environment.inheritedVarRow(DEV.variables.overridden.name)).toHaveCount(0);
+    await scrollEnvironmentTableTo(page, environment.varRowLine(DEV.variables.overridden.name));
     await expect(environment.varRowLine(DEV.variables.overridden.name)).toHaveText(DEV.variables.overridden.value);
 
     await expect(environment.inheritedVarRow(BASE.variables.disabledInBase.name)).toHaveCount(0);
@@ -337,6 +339,7 @@ test.describe('Workspace environment inheritance, authored in the app', () => {
 
     await test.step('An own row replaces the inherited data type, not just the value', async () => {
       await expect(environment.inheritedVarRow(DEV.variables.typedOverride.name)).toHaveCount(0);
+      await scrollEnvironmentTableTo(page, environment.varRowLine(DEV.variables.typedOverride.name));
       await expect(environment.varRowLine(DEV.variables.typedOverride.name)).toHaveText(
         DEV.variables.typedOverride.value
       );
@@ -410,6 +413,7 @@ test.describe('Workspace environment inheritance, authored in the app', () => {
       await environment.inheritedVarSource(BASE.variables.baseOnly.name).click();
 
       await expect(environment.detailsTitle()).toHaveText(BASE.name);
+      await scrollEnvironmentTableTo(page, environment.varRowLine(BASE.variables.baseOnly.name));
       await expect(environment.varRowLine(BASE.variables.baseOnly.name)).toHaveText(BASE.variables.baseOnly.value);
     });
   });
@@ -436,6 +440,7 @@ test.describe('Workspace environment inheritance, authored in the app', () => {
 
     await expect(modal.byTitle('Unsaved changes')).toBeVisible();
     await expect(environment.detailsTitle()).toHaveText(DEV.name);
+    await scrollEnvironmentTableTo(page, environment.varRowLine(DEV.variables.overridden.name));
     await expect(environment.varRowLine(DEV.variables.overridden.name)).toHaveText('edited_but_unsaved');
 
     await modal.closeButton().click();
@@ -553,6 +558,7 @@ test.describe('Workspace environment inheritance, authored in the app', () => {
     await expect(environment.varRow(BASE.variables.baseOnly.name)).toHaveCount(0);
 
     // `workspace_session_id` was written with a different value, so it becomes a row of its own.
+    await scrollEnvironmentTableTo(page, environment.varRowLine(BASE.variables.sessionId.name));
     await expect(environment.varRowLine(BASE.variables.sessionId.name)).toHaveText('script_session');
     await expect(environment.inheritedVarRow(BASE.variables.sessionId.name)).toHaveCount(0);
 
@@ -594,6 +600,7 @@ test.describe('Workspace environment inheritance, authored in the app', () => {
       await expect(environment.globalEnvTab()).toBeVisible();
       await expect(environment.detailsTitle()).toHaveText(BASE.name);
       await expect(environment.variablesTab()).toHaveClass(/active/);
+      await scrollEnvironmentTableTo(page, environment.varRowLine(BASE.variables.host.name));
       await expect(environment.varRowLine(BASE.variables.host.name)).toHaveText(BASE.variables.host.value);
       await expect(environment.inheritedVarRow(BASE.variables.host.name)).toHaveCount(0);
     });
@@ -821,6 +828,7 @@ test.describe('Workspace environment inheritance lifecycle, authored in the app'
 
       for (const override of [LEVEL_2.overrides.region, LEVEL_2.overrides.count]) {
         await expect(environment.inheritedVarRow(override.name)).toHaveCount(0);
+        await scrollEnvironmentTableTo(page, environment.varRowLine(override.name));
         await expect(environment.varRowLine(override.name)).toHaveText(override.value);
       }
     });

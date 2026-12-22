@@ -213,7 +213,7 @@ export const disableEnvironmentVariable = async (page: Page, name: string) => {
   await test.step(`Disable environment variable "${name}"`, async () => {
     const checkbox = buildLocators(page).environment.varRowEnabledCheckbox(name);
     await scrollEnvironmentTableTo(page, checkbox);
-    await checkbox.click();
+    await checkbox.setChecked(false);
     await expect(checkbox).not.toBeChecked();
   });
 };

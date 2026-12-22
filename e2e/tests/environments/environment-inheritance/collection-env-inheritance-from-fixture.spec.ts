@@ -125,6 +125,7 @@ test.describe('Collection environment inheritance', () => {
 
     // An own row of the same name replaces the ancestor's, rather than adding a second row.
     await expect(environment.inheritedVarRow('api_url')).toHaveCount(0);
+    await scrollEnvironmentTableTo(page, environment.varRowLine('api_url'));
     await expect(environment.varRowLine('api_url')).toHaveText('https://dev.example.com');
 
     await expect(environment.inheritedVarRow('disabled_in_base')).toHaveCount(0);
@@ -214,6 +215,7 @@ test.describe('Collection environment inheritance', () => {
       await environment.inheritedVarSource('base_only').click();
 
       await expect(environment.detailsTitle()).toHaveText('base');
+      await scrollEnvironmentTableTo(page, environment.varRowLine('base_only'));
       await expect(environment.varRowLine('base_only')).toHaveText('base_only_value');
     });
 
@@ -237,6 +239,7 @@ test.describe('Collection environment inheritance', () => {
 
     await expect(modal.byTitle('Unsaved changes')).toBeVisible();
     await expect(environment.detailsTitle()).toHaveText('dev');
+    await scrollEnvironmentTableTo(page, environment.varRowLine('dev_only'));
     await expect(environment.varRowLine('dev_only')).toHaveText('edited_but_unsaved');
 
     await modal.closeButton().click();
@@ -486,6 +489,7 @@ test.describe('Collection environment inheritance', () => {
       await addEnvironmentVariable(page, LEVEL_2.overrides.region);
 
       await expect(environment.inheritedVarRow(LEVEL_2.overrides.region.name)).toHaveCount(0);
+      await scrollEnvironmentTableTo(page, environment.varRowLine(LEVEL_2.overrides.region.name));
       await expect(environment.varRowLine(LEVEL_2.overrides.region.name)).toHaveText(LEVEL_2.overrides.region.value);
     });
 

@@ -153,7 +153,7 @@ export const buildEnvironmentLocators = (page: Page) => ({
   // The variables table's scroll container. The table is virtualized, so rows outside the
   // rendered window reach the DOM only once this element is scrolled to them.
   variablesScroller: () =>
-    page.locator('.table-container').filter({ has: page.locator('tr[data-testid^="env-var-row-"]') }),
+    page.getByTestId('env-vars-table').locator('.table-container:visible'),
   // A row addressed by its formik index rather than its name — the only handle on a row that
   // has no name yet, and one that survives the empty row the table appends while it is filled in.
   variableValueEditor: (index: number) =>
