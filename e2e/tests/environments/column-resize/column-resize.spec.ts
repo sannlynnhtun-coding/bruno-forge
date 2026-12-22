@@ -44,11 +44,13 @@ test.describe('Environment variables table - column resize', () => {
 
     await test.step('Dragging the Value divider resizes only Value and Description', async () => {
       const before = await getEnvironmentColumnWidths(page);
-      await dragEnvironmentColumnDivider(page, 'value', -50);
+      expect(before.value).toBeGreaterThan(MIN_COLUMN_WIDTH);
+      const delta = Math.max(-50, MIN_COLUMN_WIDTH - before.value);
+      await dragEnvironmentColumnDivider(page, 'value', delta);
       const after = await getEnvironmentColumnWidths(page);
 
-      expectClose(after.value, before.value - 50);
-      expectClose(after.description, before.description + 50);
+      expectClose(after.value, before.value + delta);
+      expectClose(after.description, before.description - delta);
       expectClose(after.name, before.name);
     });
 
