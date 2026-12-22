@@ -1,4 +1,5 @@
 import { test, expect } from '../../playwright';
+import { setWindowContentSize } from '../../utils';
 import {
   createCollection,
   closeAllCollections,
@@ -37,7 +38,8 @@ test.describe('Variable Tooltip', () => {
     }
   });
 
-  test('should test tooltip functionality with environment variables', async ({ page, createTmpDir }) => {
+  test('should test tooltip functionality with environment variables', async ({ page, electronApp, createTmpDir }) => {
+    await setWindowContentSize(electronApp, page, { width: 1440, height: 900 });
     const collectionName = 'tooltip-test';
     const { sidebar, request, varInfoPopup } = buildCommonLocators(page);
 
