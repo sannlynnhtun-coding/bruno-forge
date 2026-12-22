@@ -12,7 +12,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: undefined,
+  // macOS keyboard accelerators target the foreground app, so Electron workers need separate VMs.
+  workers: process.platform === 'darwin' ? 1 : undefined,
   reporter,
 
   use: {
