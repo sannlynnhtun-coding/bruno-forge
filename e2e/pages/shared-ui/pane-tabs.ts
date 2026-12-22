@@ -87,7 +87,7 @@ export const selectPaneTab = async (page: Page, paneSelector: string, tabName: s
   await test.step(`Select tab "${tabName}" in ${paneSelector}`, async () => {
     const pane = page.locator(paneSelector);
     await expect(pane).toBeVisible();
-    await expect(pane.locator('.tabs')).toBeVisible();
+    await expect(pane.getByRole('tablist')).toBeVisible();
 
     // await expect
     //   .poll(
@@ -100,7 +100,7 @@ export const selectPaneTab = async (page: Page, paneSelector: string, tabName: s
     //   )
     //   .toBe(true);
 
-    const visibleTab = pane.locator('.tabs').getByRole('tab', { name: tabName });
+    const visibleTab = pane.getByRole('tablist').getByRole('tab', { name: tabName });
     const overflowButton = pane.getByTestId('responsive-tabs-more');
 
     // ResponsiveTabs recalculates layout via ResizeObserver/rAF, so the tab or
