@@ -105,6 +105,9 @@ test.describe.serial('Mock server CORS preflight', () => {
     const ms = buildMockServerLocators(page);
     await openMockServerTab(page, COLLECTION_NAME);
     await ms.tabLog().click();
+    // Collapse the newest request's trace so all five log rows fit in the virtualized table.
+    await expect(ms.logCount()).toHaveText('5 requests');
+    await ms.logRows().first().click();
 
     const preflightRows = ms.logRows().filter({ hasText: 'CORS preflight' });
     const plainOptionsRows = ms.logRows().filter({ hasText: 'Automatic OPTIONS response' });
