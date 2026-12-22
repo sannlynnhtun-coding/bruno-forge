@@ -20,7 +20,12 @@ export const setupCodeMirrorResizeRefresh = (editor, element) => {
     }
 
     resizeRefreshFrameId = requestAnimationFrame(() => {
+      const before = editor.getScrollInfo?.();
+      const wasAtBottom = before && before.top > 0 && before.height - before.clientHeight - before.top <= 1;
       editor.refresh?.();
+      if (wasAtBottom) {
+        editor.scrollTo(null, editor.getScrollInfo().height);
+      }
       resizeRefreshFrameId = null;
     });
   });
