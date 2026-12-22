@@ -94,9 +94,13 @@ jobs:
           check_run: false
 
   e2e-test:
-    name: Playwright E2E Tests (Windows)
+    name: Playwright E2E Tests (Windows) ${{ matrix.shard }}/4
     timeout-minutes: 240
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v6
 
@@ -110,12 +114,13 @@ jobs:
         with:
           os: windows
           shell: pwsh
+          shard: ${{ matrix.shard }}/4
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v6
         if: ${{ !cancelled() }}
         with:
-          name: playwright-report-windows
+          name: playwright-report-windows-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 30
 
