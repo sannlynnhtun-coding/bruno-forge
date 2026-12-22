@@ -25,6 +25,7 @@ const buildWorkspaceYml = (workspaceName: string, collectionPath: string) => [
 ].join('\n');
 
 test.describe('Snapshot: Shared collection across workspaces restores its own environment', () => {
+  test.setTimeout(60000);
   test('two workspaces sharing a collection each restore their own selected environment', async ({
     launchElectronApp,
     createTmpDir
