@@ -33,6 +33,7 @@ import {
   setCodeMirrorEditorValue,
   setEnvironmentInheritance,
   setEnvironmentVariableValue,
+  scrollEnvironmentTableTo,
   setRequestUrlAndSave,
   validateRunnerResults,
   type EnvironmentVariable,
@@ -303,6 +304,7 @@ test.describe('Collection environment inheritance, authored in the app', () => {
 
     await test.step('An own row replaces the inherited data type, not just the value', async () => {
       await expect(environment.inheritedVarRow(DEV.variables.typedOverride.name)).toHaveCount(0);
+      await scrollEnvironmentTableTo(page, environment.varRowLine(DEV.variables.typedOverride.name));
       await expect(environment.varRowLine(DEV.variables.typedOverride.name)).toHaveText(
         DEV.variables.typedOverride.value
       );
@@ -397,6 +399,7 @@ test.describe('Collection environment inheritance, authored in the app', () => {
     await setEnvironmentVariableValue(page, DEV.variables.devOnly.name, 'edited_but_unsaved');
     await expect(environment.tabCount('variables')).toHaveClass(/unsaved/);
 
+    await scrollEnvironmentTableTo(page, environment.inheritedVarSource(BASE.variables.baseOnly.name));
     await environment.inheritedVarSource(BASE.variables.baseOnly.name).click();
 
     await expect(modal.byTitle('Unsaved changes')).toBeVisible();

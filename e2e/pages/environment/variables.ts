@@ -84,6 +84,8 @@ export const scrollEnvironmentTableTo = async (page: Page, target: Locator) => {
   const viewports = await scroller.evaluate((element) => Math.ceil(element.scrollHeight / element.clientHeight));
   for (let viewport = 0; viewport <= viewports; viewport++) {
     await scroller.evaluate((element, offset) => element.scrollTo({ top: offset * element.clientHeight }), viewport);
+    // Let the virtualized rows mount before checking this viewport.
+    await page.waitForTimeout(60);
     if (await isRendered()) {
       return;
     }

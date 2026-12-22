@@ -26,6 +26,7 @@ import {
   setEnvironmentInheritance,
   setEnvironmentSecrets,
   setEnvironmentVariableValue,
+  scrollEnvironmentTableTo,
   validateRunnerResults,
   buildCommonLocators
 } from '../../../pages';
@@ -147,6 +148,7 @@ test.describe('Collection environment inheritance', () => {
 
     await test.step('An own row replaces the inherited data type, not just the value', async () => {
       await expect(environment.inheritedVarRow('typed_override')).toHaveCount(0);
+      await scrollEnvironmentTableTo(page, environment.varRowLine('typed_override'));
       await expect(environment.varRowLine('typed_override')).toHaveText('overridden_in_dev');
       await expect(dataTypeSelector.typeLabel(environment.varRow('typed_override'))).toHaveAttribute(
         'data-selected-type',
@@ -230,6 +232,7 @@ test.describe('Collection environment inheritance', () => {
     await setEnvironmentVariableValue(page, 'dev_only', 'edited_but_unsaved');
     await expect(environment.tabCount('variables')).toHaveClass(/unsaved/);
 
+    await scrollEnvironmentTableTo(page, environment.inheritedVarSource('base_only'));
     await environment.inheritedVarSource('base_only').click();
 
     await expect(modal.byTitle('Unsaved changes')).toBeVisible();
@@ -344,6 +347,7 @@ test.describe('Collection environment inheritance', () => {
     await expect(environment.varRow('base_only')).toHaveCount(0);
 
     // `session_id` was written with a different value, so it becomes a row of its own.
+    await scrollEnvironmentTableTo(page, environment.varRowLine('session_id'));
     await expect(environment.varRowLine('session_id')).toHaveText('script_session');
     await expect(environment.inheritedVarRow('session_id')).toHaveCount(0);
 
