@@ -1,6 +1,11 @@
 const prepareGqlIntrospectionRequest = require('../../src/ipc/network/prepare-gql-introspection-request');
 const { fetchGqlSchemaHandler } = require('../../src/ipc/network');
 
+// Variable precedence does not depend on slow OS proxy discovery.
+jest.mock('../../src/store/system-proxy', () => ({
+  getCachedSystemProxy: jest.fn().mockResolvedValue({})
+}));
+
 // Variable precedence must not depend on the public endpoint being reachable.
 jest.mock('../../src/ipc/network/axios-instance', () => ({
   makeAxiosInstance: () => jest.requireActual('axios').create({
