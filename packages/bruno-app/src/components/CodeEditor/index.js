@@ -296,7 +296,7 @@ class CodeEditor extends React.Component {
       this._currentDocKey = docKey;
       this.cachedValue = editor.getValue();
       if (!longLineMode) {
-        applyEditorState(
+        this.cancelScrollRestore = applyEditorState(
           editor,
           readPersistedEditorState({ scope: this.props.persistenceScope, key: docKey }),
           this.cachedValue
@@ -447,6 +447,7 @@ class CodeEditor extends React.Component {
     clearPersistedState = false
   } = {}) => {
     if (!this.editor) return;
+    this.cancelScrollRestore?.();
 
     if (resetOverride) {
       this.longLineOverride = false;
@@ -471,7 +472,7 @@ class CodeEditor extends React.Component {
     if (incomingDocKey) {
       this._currentDocKey = incomingDocKey;
       if (!this.longLineMode) {
-        applyEditorState(
+        this.cancelScrollRestore = applyEditorState(
           this.editor,
           readPersistedEditorState({ scope: this.props.persistenceScope, key: incomingDocKey }),
           this.cachedValue
@@ -592,6 +593,7 @@ class CodeEditor extends React.Component {
   }
 
   componentWillUnmount() {
+    this.cancelScrollRestore?.();
     if (this.editor) {
       if (this.props.onScroll) {
         this.props.onScroll(this._lastScrollTop);

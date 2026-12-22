@@ -132,5 +132,13 @@ export const applyEditorState = (editor, state, currentContent) => {
   }
   if (state.scrollY != null) {
     try { editor.scrollTo(null, state.scrollY); } catch {}
+    // Initial layout can clamp the saved offset before the editor has its final height.
+    const frame = requestAnimationFrame(() => {
+      try {
+        editor.refresh();
+        editor.scrollTo(null, state.scrollY);
+      } catch {}
+    });
+    return () => cancelAnimationFrame(frame);
   }
 };
