@@ -1,5 +1,6 @@
-import { expect, test, type Page } from '../../playwright';
+import { test, type Page } from '../../playwright';
 import { authEditorByTestId, buildAuthLocators, writeAuthEditor } from './auth';
+import { selectPaneTab } from '../shared-ui/pane-tabs';
 const graphqlTabLabel = {
   query: 'Query',
   auth: 'Auth'
@@ -52,10 +53,7 @@ export const buildGraphqlAuthIntrospectionLocators = (page: Page) => {
 
 /** Switch the open GraphQL request to its Query or Auth tab and check the tab is active. */
 export const selectGraphqlRequestTab = async (page: Page, key: keyof typeof graphqlTabLabel) => {
-  const tab = buildGraphqlAuthIntrospectionLocators(page).requestTab(key);
-
-  await tab.click();
-  await expect(tab).toHaveText(graphqlTabLabel[key]);
+  await selectPaneTab(page, '[data-testid="request-pane"] > .px-4', graphqlTabLabel[key]);
 };
 
 /**
